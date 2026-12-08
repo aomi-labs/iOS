@@ -2,12 +2,12 @@ import XCTest
 @testable import Aomi
 
 final class ModelsTests: XCTestCase {
-    func testChatMessageCreation() async {
-        await MainActor.run {
-            let msg = ChatMessage(role: .user, content: [.text("Hello")])
-            XCTAssertEqual(msg.role, .user)
-            XCTAssertEqual(msg.textContent, "Hello")
-        }
+    @MainActor
+    func testTextContentJoinsTextBlocksInOrderAndOmitsErrors() {
+        let message = ChatMessage(role: .assistant, content: [
+            .text("Checking the balance"), .error("unavailable"), .text("Try again later")
+        ])
+        XCTAssertEqual(message.textContent, "Checking the balance\n\nTry again later")
     }
 
     func testWidgetPayloadDecoding() throws {
